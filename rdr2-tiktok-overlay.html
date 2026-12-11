@@ -1,0 +1,1611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RDR2 TikFinity Live Spawn Overlay</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Rye&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --key-color: #0000ff;
+      --card-top: #efdeb5;
+      --card-bottom: #d8c090;
+      --brass: #76512f;
+      --gold: #873428;
+      --crimson: #8e3025;
+      --leather: #5b3b25;
+      --text-main: #342417;
+      --text-muted: #634a30;
+      --ledger-font: "Courier Prime", "Courier New", monospace;
+      --frontier-font: "Rye", Georgia, serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      background: var(--key-color) !important;
+      background-color: var(--key-color) !important;
+      overflow: hidden;
+      color: var(--text-main);
+      font-family: var(--ledger-font);
+    }
+
+    .frontier-masthead {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      z-index: 1;
+      transform: translateX(-50%);
+      color: var(--gold);
+      font-family: var(--frontier-font);
+      font-size: 14px;
+      letter-spacing: 0.09em;
+      text-align: center;
+      text-shadow: 0 2px 3px #160e08;
+      white-space: nowrap;
+    }
+
+    .top-tapper-badge {
+      position: fixed;
+      top: 36px;
+      left: 36px;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 16px;
+      border-radius: 3px;
+      background: linear-gradient(150deg, var(--card-top), var(--card-bottom));
+      border: 1px solid var(--brass);
+      border-left: 4px solid var(--gold);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.48), inset 0 0 18px rgba(59, 37, 22, 0.38);
+      backdrop-filter: blur(5px);
+      pointer-events: none;
+      transition: transform 0.22s ease, border-color 0.22s ease;
+    }
+
+    .top-tapper-badge::before,
+    .alert-card::before,
+    .gift-guide::before,
+    .clutch-banner::before {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      pointer-events: none;
+      opacity: 0.52;
+      background:
+        linear-gradient(var(--brass), var(--brass)) left top / 12px 1px no-repeat,
+        linear-gradient(var(--brass), var(--brass)) left top / 1px 12px no-repeat,
+        linear-gradient(var(--brass), var(--brass)) right top / 12px 1px no-repeat,
+        linear-gradient(var(--brass), var(--brass)) right top / 1px 12px no-repeat,
+        linear-gradient(var(--brass), var(--brass)) left bottom / 12px 1px no-repeat,
+        linear-gradient(var(--brass), var(--brass)) left bottom / 1px 12px no-repeat,
+        linear-gradient(var(--brass), var(--brass)) right bottom / 12px 1px no-repeat,
+        linear-gradient(var(--brass), var(--brass)) right bottom / 1px 12px no-repeat;
+    }
+
+    .top-tapper-badge.pulse {
+      transform: scale(1.04);
+      border-color: var(--gold);
+    }
+
+    .top-tapper-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 2px;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--gold);
+      background: rgba(59, 37, 22, 0.76);
+      border: 1px solid rgba(200, 157, 84, 0.55);
+      flex-shrink: 0;
+    }
+
+    .top-tapper-meta {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .top-tapper-label {
+      color: var(--text-muted);
+      font-family: var(--frontier-font);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .top-tapper-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .top-tapper-name {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--gold);
+      max-width: 250px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top-tapper-count {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    .alert-stack {
+      position: fixed;
+      top: 36px;
+      right: 36px;
+      z-index: 2;
+      width: min(440px, calc(100vw - 48px));
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .alert-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: 3px;
+      background: linear-gradient(150deg, var(--card-top), var(--card-bottom));
+      border: 1px solid var(--brass);
+      border-left: 5px solid var(--gold);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.52), inset 0 0 20px rgba(59, 37, 22, 0.32);
+      color: var(--text-main);
+      backdrop-filter: blur(5px);
+      transform: translateX(120%);
+      opacity: 0;
+      animation: ledgerIn 0.32s ease-out forwards;
+    }
+
+    .alert-card.chaos {
+      border-left-color: var(--crimson);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.52), inset 0 0 18px rgba(158, 42, 43, 0.22);
+    }
+
+    .alert-card.help {
+      border-left-color: var(--gold);
+    }
+
+    .alert-card.tap {
+      border-left-color: var(--brass);
+    }
+
+    .alert-card.leaving {
+      animation: ledgerOut 0.35s ease-in forwards;
+    }
+
+    .badge {
+      flex-shrink: 0;
+      width: 46px;
+      height: 46px;
+      border-radius: 2px;
+      display: grid;
+      place-items: center;
+      font-family: var(--frontier-font);
+      font-size: 13px;
+      letter-spacing: 0.02em;
+      background: rgba(59, 37, 22, 0.78);
+      color: var(--gold);
+      border: 1px solid rgba(200, 157, 84, 0.58);
+    }
+
+    .alert-card.chaos .badge {
+      background: rgba(158, 42, 43, 0.3);
+      color: #e7a08a;
+      border-color: rgba(158, 42, 43, 0.75);
+    }
+
+    .alert-card.help .badge {
+      color: var(--gold);
+    }
+
+    .alert-card.tap .badge {
+      color: #e5c986;
+    }
+
+    .content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .top-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+
+    .sender {
+      font-family: var(--frontier-font);
+      font-size: 15px;
+      color: var(--gold);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .gift-pill {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .spawn-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      color: var(--text-main);
+    }
+
+    .alert-card.chaos .spawn-title {
+      color: #e7a08a;
+    }
+
+    .alert-card.help .spawn-title {
+      color: var(--gold);
+    }
+
+    .alert-card.tap .spawn-title {
+      color: #e5c986;
+    }
+
+    .bottom-bar {
+      position: fixed;
+      bottom: 18px;
+      left: 20px;
+      display: flex;
+      z-index: 2;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ws-status {
+      max-width: calc(100vw - 100px);
+      overflow: hidden;
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 2px;
+      background: linear-gradient(150deg, rgba(36, 24, 14, 0.82), rgba(22, 14, 8, 0.88));
+      color: var(--text-muted);
+      border: 1px solid rgba(200, 157, 84, 0.42);
+      opacity: 0.85;
+      pointer-events: none;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .ws-status.connected {
+      color: var(--gold);
+      border-color: rgba(200, 157, 84, 0.72);
+    }
+
+    .gift-guide {
+      position: fixed;
+      left: 36px;
+      bottom: 72px;
+      z-index: 2;
+      width: 470px;
+      padding: 14px;
+      border: 1px solid var(--brass);
+      border-radius: 3px;
+      background: linear-gradient(150deg, var(--card-top), var(--card-bottom));
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5), inset 0 0 22px rgba(59, 37, 22, 0.34);
+      color: var(--text-main);
+      backdrop-filter: blur(5px);
+    }
+
+    .gift-guide-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 9px;
+      color: var(--gold);
+      font-family: var(--frontier-font);
+      font-size: 12px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .gift-guide-status {
+      max-width: 260px;
+      overflow: hidden;
+      color: var(--text-muted);
+      font-family: var(--ledger-font);
+      font-size: 11px;
+      letter-spacing: normal;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .gift-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .gift-card {
+      appearance: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      min-height: 48px;
+      width: 100%;
+      padding: 7px 8px;
+      border: 1px solid rgba(200, 157, 84, 0.3);
+      border-radius: 2px;
+      background: rgba(59, 37, 22, 0.38);
+      color: var(--text-main);
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .gift-card:hover,
+    .gift-card:focus-visible {
+      border-color: var(--gold);
+      background: rgba(200, 157, 84, 0.15);
+      outline: none;
+    }
+
+    .gift-card.active {
+      border-color: var(--gold);
+      background: rgba(158, 42, 43, 0.22);
+      box-shadow: inset 0 0 12px rgba(158, 42, 43, 0.24);
+      animation: plaquePulse 0.8s ease-in-out infinite alternate;
+    }
+
+    .gift-icon {
+      display: grid;
+      width: 32px;
+      height: 32px;
+      flex: 0 0 32px;
+      place-items: center;
+      border-radius: 2px;
+      background: rgba(59, 37, 22, 0.78);
+      border: 1px solid rgba(200, 157, 84, 0.38);
+      font-size: 19px;
+    }
+
+    .gift-copy {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      min-width: 0;
+      gap: 2px;
+    }
+
+    .gift-names {
+      color: var(--text-main);
+      font-size: 11px;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+      white-space: normal;
+    }
+
+    .gift-effect {
+      color: var(--gold);
+      font-size: 10px;
+      overflow-wrap: anywhere;
+      white-space: normal;
+    }
+
+    .gift-state {
+      flex: 0 0 auto;
+      color: var(--text-muted);
+      font-size: 8px;
+      letter-spacing: 0.06em;
+    }
+
+    .gift-card.active .gift-state {
+      color: var(--gold);
+    }
+
+    .simulation-status {
+      margin-top: 8px;
+      color: var(--text-muted);
+      font-size: 10px;
+    }
+
+    .chaos-meter {
+      margin-top: 10px;
+      padding: 8px 9px;
+      border: 1px solid rgba(200, 157, 84, 0.48);
+      background: rgba(22, 14, 8, 0.72);
+    }
+
+    .chaos-meter-label {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      color: var(--gold);
+      font-family: var(--frontier-font);
+      font-size: 10px;
+      letter-spacing: 0.03em;
+    }
+
+    .chaos-meter-track {
+      height: 9px;
+      overflow: hidden;
+      border: 1px solid rgba(200, 157, 84, 0.56);
+      background: rgba(59, 37, 22, 0.8);
+    }
+
+    .chaos-meter-fill {
+      width: 0;
+      height: 100%;
+      background: linear-gradient(90deg, #6e251e, var(--crimson) 55%, var(--brass));
+      box-shadow: inset 0 0 4px rgba(240, 223, 189, 0.35);
+      transition: width 0.22s ease-out;
+    }
+
+    .clutch-banner {
+      position: fixed;
+      top: 104px;
+      left: 50%;
+      z-index: 3;
+      display: none;
+      width: min(600px, calc(100vw - 32px));
+      padding: 14px 20px;
+      transform: translateX(-50%);
+      border: 2px solid var(--brass);
+      border-left: 8px solid var(--crimson);
+      border-radius: 3px;
+      background: linear-gradient(135deg, rgba(81, 24, 20, 0.96), rgba(36, 24, 14, 0.95));
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.58), inset 0 0 18px rgba(158, 42, 43, 0.22);
+      color: #f4dfb6;
+      text-align: center;
+      pointer-events: none;
+      animation: telegraphPulse 0.8s ease-in-out infinite alternate;
+    }
+
+    .clutch-banner.visible {
+      display: block;
+    }
+
+    .clutch-banner.complete {
+      border-left-color: var(--gold);
+      background: linear-gradient(135deg, rgba(59, 37, 22, 0.96), rgba(22, 14, 8, 0.96));
+      animation: none;
+    }
+
+    .clutch-title {
+      display: block;
+      margin-bottom: 4px;
+      color: #e5a091;
+      font-family: var(--frontier-font);
+      font-size: 17px;
+      letter-spacing: 0.04em;
+    }
+
+    .clutch-banner.complete .clutch-title {
+      color: var(--gold);
+    }
+
+    .clutch-progress {
+      font-size: 14px;
+    }
+
+    .reset-btn {
+      font-size: 11px;
+      padding: 5px 9px;
+      border-radius: 2px;
+      background: linear-gradient(150deg, rgba(36, 24, 14, 0.88), rgba(22, 14, 8, 0.92));
+      color: var(--gold);
+      border: 1px solid rgba(200, 157, 84, 0.55);
+      cursor: pointer;
+      opacity: 0.75;
+    }
+
+    .reset-btn:hover {
+      opacity: 1;
+    }
+
+    .frontier-masthead {
+      color: var(--text-main);
+      text-shadow: none;
+      padding: 5px 12px;
+      border: 1px solid var(--brass);
+      border-radius: 2px;
+      background: linear-gradient(150deg, var(--card-top), var(--card-bottom));
+    }
+
+    .top-tapper-badge,
+    .alert-card,
+    .gift-guide,
+    .clutch-banner {
+      background: linear-gradient(150deg, var(--card-top), var(--card-bottom));
+      color: var(--text-main);
+    }
+
+    .top-tapper-badge {
+      box-shadow: inset 0 0 18px rgba(91, 59, 37, 0.12);
+      backdrop-filter: none;
+    }
+
+    .gift-guide {
+      border: 2px solid var(--brass);
+      background:
+        radial-gradient(ellipse at 16% 8%, rgba(255, 250, 228, 0.54), transparent 42%),
+        repeating-linear-gradient(3deg, rgba(91, 59, 37, 0.025) 0 1px, transparent 1px 5px),
+        linear-gradient(150deg, var(--card-top), var(--card-bottom));
+      box-shadow:
+        inset 0 0 22px rgba(91, 59, 37, 0.12),
+        inset 0 0 0 5px rgba(255, 246, 216, 0.16);
+    }
+
+    .gift-guide-heading {
+      display: block;
+      margin: 0 4px 10px;
+      padding: 1px 4px 8px;
+      border-bottom: 1px solid rgba(118, 81, 47, 0.48);
+      color: var(--text-main);
+      text-align: center;
+    }
+
+    .gift-guide-heading > span:first-child {
+      display: block;
+    }
+
+    .gift-guide-heading > span:first-child::before {
+      content: "WANTED";
+      display: block;
+      margin-bottom: 3px;
+      color: var(--crimson);
+      font-size: clamp(18px, 1.7vw, 28px);
+      letter-spacing: 0.24em;
+      line-height: 1.05;
+      text-shadow: 1px 1px rgba(255, 250, 228, 0.5);
+    }
+
+    .gift-guide-status {
+      display: block;
+      max-width: 100%;
+      margin-top: 4px;
+    }
+
+    .top-tapper-icon,
+    .badge,
+    .gift-icon {
+      background: rgba(125, 86, 49, 0.14);
+      border-color: rgba(118, 81, 47, 0.45);
+      color: var(--crimson);
+    }
+
+    .alert-card {
+      box-shadow: inset 0 0 20px rgba(91, 59, 37, 0.12);
+      backdrop-filter: none;
+    }
+
+    .alert-card.chaos {
+      box-shadow: inset 0 0 18px rgba(142, 48, 37, 0.1);
+    }
+
+    .alert-card.chaos .badge {
+      background: rgba(142, 48, 37, 0.15);
+      border-color: rgba(142, 48, 37, 0.55);
+      color: var(--crimson);
+    }
+
+    .gift-card {
+      border-color: rgba(118, 81, 47, 0.35);
+      background: rgba(255, 248, 224, 0.34);
+    }
+
+    .gift-card:hover,
+    .gift-card:focus-visible {
+      border-color: var(--crimson);
+      background: rgba(142, 48, 37, 0.09);
+    }
+
+    .gift-card.active {
+      border-color: var(--crimson);
+      background: rgba(142, 48, 37, 0.13);
+      box-shadow: inset 0 0 12px rgba(142, 48, 37, 0.12);
+    }
+
+    .chaos-meter {
+      border-color: rgba(118, 81, 47, 0.48);
+      background: rgba(255, 246, 216, 0.4);
+    }
+
+    .chaos-meter-track {
+      border-color: rgba(118, 81, 47, 0.56);
+      background: rgba(125, 86, 49, 0.18);
+    }
+
+    .clutch-banner {
+      border-color: var(--brass);
+      background: linear-gradient(135deg, var(--card-top), var(--card-bottom));
+      box-shadow: inset 0 0 18px rgba(142, 48, 37, 0.1);
+    }
+
+    .clutch-banner.complete {
+      background: linear-gradient(135deg, var(--card-top), var(--card-bottom));
+    }
+
+    .clutch-title {
+      color: var(--crimson);
+    }
+
+    .ws-status,
+    .reset-btn {
+      background: linear-gradient(150deg, var(--card-top), var(--card-bottom));
+      border-color: rgba(118, 81, 47, 0.48);
+      color: var(--crimson);
+    }
+
+    @keyframes ledgerIn {
+      0% {
+        transform: translateX(120%);
+        opacity: 0;
+      }
+      100% {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    @keyframes ledgerOut {
+      0% {
+        transform: translateX(0);
+        opacity: 1;
+      }
+      100% {
+        transform: translateX(120%);
+        opacity: 0;
+      }
+    }
+
+    @keyframes plaquePulse {
+      from {
+        background-color: rgba(158, 42, 43, 0.12);
+      }
+      to {
+        background-color: rgba(158, 42, 43, 0.3);
+      }
+    }
+
+    @keyframes telegraphPulse {
+      from {
+        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5), inset 0 0 12px rgba(158, 42, 43, 0.18);
+      }
+      to {
+        box-shadow: 0 8px 26px rgba(0, 0, 0, 0.62), inset 0 0 20px rgba(158, 42, 43, 0.38);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .frontier-masthead {
+        top: 14px;
+        width: calc(100vw - 24px);
+        font-size: 11px;
+      }
+
+      .top-tapper-badge {
+        top: 42px;
+        left: 12px;
+        gap: 8px;
+        padding: 8px 10px;
+      }
+
+      .top-tapper-name {
+        max-width: 145px;
+      }
+
+      .gift-guide {
+        left: 12px;
+        bottom: 64px;
+        width: min(470px, calc(100vw - 24px));
+      }
+
+      .alert-stack {
+        right: 12px;
+        top: 42px;
+        width: min(440px, calc(100vw - 24px));
+      }
+
+      .clutch-banner {
+        top: 118px;
+      }
+    }
+
+    @media (orientation: portrait) {
+      .frontier-masthead {
+        top: 14px;
+        width: calc(100vw - 32px);
+        font-size: clamp(14px, 2.4vw, 26px);
+        line-height: 1.35;
+        white-space: normal;
+      }
+
+      .top-tapper-badge {
+        top: clamp(48px, 6vh, 100px);
+        left: 50%;
+        right: auto;
+        width: min(720px, 92vw);
+        gap: clamp(10px, 1.8vw, 20px);
+        padding: clamp(10px, 1.5vw, 18px) clamp(12px, 2vw, 22px);
+        transform: translateX(-50%);
+      }
+
+      .top-tapper-badge.pulse {
+        transform: translateX(-50%) scale(1.04);
+      }
+
+      .top-tapper-icon {
+        width: clamp(40px, 5vw, 58px);
+        height: clamp(40px, 5vw, 58px);
+        font-size: clamp(17px, 2.2vw, 24px);
+      }
+
+      .top-tapper-label {
+        font-size: clamp(12px, 1.8vw, 20px);
+      }
+
+      .top-tapper-row {
+        min-width: 0;
+      }
+
+      .top-tapper-name {
+        flex: 1;
+        min-width: 0;
+        max-width: none;
+        font-size: clamp(18px, 2.5vw, 28px);
+      }
+
+      .top-tapper-count {
+        font-size: clamp(16px, 2vw, 24px);
+      }
+
+      .alert-stack {
+        top: clamp(126px, 14vh, 250px);
+        left: 50%;
+        right: auto;
+        width: min(760px, 92vw);
+        gap: clamp(8px, 1.2vw, 14px);
+        transform: translateX(-50%);
+      }
+
+      .alert-card {
+        gap: clamp(10px, 1.6vw, 18px);
+        padding: clamp(12px, 1.6vw, 18px) clamp(14px, 2vw, 22px);
+      }
+
+      .badge {
+        width: clamp(48px, 6vw, 64px);
+        height: clamp(48px, 6vw, 64px);
+        font-size: clamp(14px, 1.8vw, 20px);
+      }
+
+      .sender {
+        font-size: clamp(16px, 2.4vw, 24px);
+      }
+
+      .gift-pill {
+        font-size: clamp(13px, 1.8vw, 20px);
+      }
+
+      .spawn-title {
+        font-size: clamp(17px, 2.5vw, 26px);
+        line-height: 1.25;
+      }
+
+      .gift-guide {
+        left: 50%;
+        right: auto;
+        bottom: 76px;
+        width: min(920px, 92vw);
+        padding: clamp(14px, 2vw, 24px);
+        transform: translateX(-50%);
+      }
+
+      .gift-guide-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 4px;
+        font-size: clamp(16px, 2vw, 24px);
+      }
+
+      .gift-guide-status {
+        width: 100%;
+        max-width: 100%;
+        font-size: clamp(12px, 1.6vw, 18px);
+      }
+
+      .gift-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+      }
+
+      .gift-card {
+        min-height: clamp(64px, 8vw, 88px);
+        gap: clamp(8px, 1.2vw, 14px);
+        padding: clamp(8px, 1.2vw, 14px);
+      }
+
+      .gift-icon {
+        width: clamp(36px, 5vw, 54px);
+        height: clamp(36px, 5vw, 54px);
+        flex-basis: clamp(36px, 5vw, 54px);
+        font-size: clamp(19px, 2.6vw, 28px);
+      }
+
+      .gift-names {
+        font-size: clamp(14px, 2vw, 21px);
+      }
+
+      .gift-effect {
+        font-size: clamp(13px, 1.7vw, 18px);
+      }
+
+      .gift-state {
+        font-size: clamp(10px, 1.2vw, 14px);
+      }
+
+      .chaos-meter {
+        margin-top: 8px;
+        padding: 7px;
+      }
+
+      .chaos-meter-label {
+        font-size: clamp(13px, 1.8vw, 20px);
+      }
+
+      .simulation-status {
+        font-size: clamp(11px, 1.4vw, 16px);
+      }
+
+      .bottom-bar {
+        left: 50%;
+        right: auto;
+        bottom: 16px;
+        width: min(920px, 92vw);
+        justify-content: space-between;
+        transform: translateX(-50%);
+      }
+
+      .ws-status {
+        max-width: calc(100% - 96px);
+        font-size: clamp(11px, 1.4vw, 16px);
+      }
+
+      .reset-btn {
+        font-size: clamp(11px, 1.4vw, 16px);
+      }
+
+      .clutch-banner {
+        top: 50%;
+        width: min(760px, 92vw);
+        transform: translate(-50%, -50%);
+      }
+    }
+
+    @media (orientation: portrait) and (max-height: 1100px) {
+      .top-tapper-badge {
+        top: 48px;
+      }
+
+      .alert-stack {
+        top: 115px;
+        max-height: calc(100vh - 520px);
+        overflow: hidden;
+      }
+
+      .alert-stack .alert-card:nth-child(n + 3) {
+        display: none;
+      }
+
+      .gift-guide {
+        bottom: 58px;
+        padding: 9px;
+      }
+
+      .gift-card {
+        min-height: 42px;
+      }
+
+      .chaos-meter {
+        margin-top: 6px;
+        padding: 6px;
+      }
+
+      .simulation-status {
+        display: none;
+      }
+    }
+
+    @media (min-width: 601px) and (orientation: landscape) and (min-height: 650px) {
+      .frontier-masthead {
+        font-size: 16px;
+      }
+
+      .top-tapper-label {
+        font-size: 11px;
+      }
+
+      .top-tapper-name {
+        font-size: 17px;
+      }
+
+      .top-tapper-count {
+        font-size: 14px;
+      }
+
+      .gift-guide {
+        width: min(520px, calc(100vw - 72px));
+      }
+
+      .gift-guide-heading,
+      .gift-guide-status {
+        font-size: 12px;
+      }
+
+      .gift-card {
+        min-height: 54px;
+      }
+
+      .gift-names {
+        font-size: 13px;
+      }
+
+      .gift-effect,
+      .simulation-status {
+        font-size: 11px;
+      }
+
+      .gift-state {
+        font-size: 10px;
+      }
+
+      .chaos-meter-label {
+        font-size: 11px;
+      }
+
+      .ws-status {
+        font-size: 13px;
+      }
+
+      .reset-btn {
+        font-size: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="frontier-masthead">FRONTIER LEDGER // LIVE TELEGRAPH</div>
+
+  <div id="topTapperBadge" class="top-tapper-badge">
+    <div class="top-tapper-icon">♥</div>
+    <div class="top-tapper-meta">
+      <span class="top-tapper-label">Posse Top Tapper</span>
+      <div class="top-tapper-row">
+        <span id="topTapperName" class="top-tapper-name">Waiting...</span>
+        <span id="topTapperCount" class="top-tapper-count">0♥</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="alertStack" class="alert-stack"></div>
+  <div id="clutchBanner" class="clutch-banner" role="status" aria-live="assertive">
+    <span id="clutchTitle" class="clutch-title">LOW HEALTH — CHAT TAPS: 0 / 150</span>
+    <span id="clutchProgress" class="clutch-progress">TAP TO HEAL! Rally the posse!</span>
+  </div>
+
+  <section class="gift-guide" aria-label="Bounty and chaos board">
+    <div class="gift-guide-heading">
+      <span>Bounty &amp; Chaos Board</span>
+      <span id="giftGuideStatus" class="gift-guide-status" aria-live="polite">Awaiting telegraph</span>
+    </div>
+    <div class="gift-grid">
+      <button class="gift-card" type="button" data-effect="outlaw" data-gift-name="Rose" aria-label="Rose gift: spawn an outlaw">
+        <span class="gift-icon" aria-hidden="true">🌹</span>
+        <span class="gift-copy"><span class="gift-names">Rose · Finger Heart · TikTok</span><span class="gift-effect">Outlaw challengers</span></span>
+        <span class="gift-state">READY</span>
+      </button>
+      <button class="gift-card" type="button" data-effect="cash" data-gift-name="Mini Car" aria-label="Mini Car gift: ragdoll launch">
+        <span class="gift-icon" aria-hidden="true">💵</span>
+        <span class="gift-copy"><span class="gift-names">Mini Car · Doughnut</span><span class="gift-effect">Ragdoll Launch</span></span>
+        <span class="gift-state">READY</span>
+      </button>
+      <button class="gift-card" type="button" data-effect="wolf" data-gift-name="Ice Cream" aria-label="Ice Cream gift: spawn a wolf">
+        <span class="gift-icon" aria-hidden="true">🐺</span>
+        <span class="gift-copy"><span class="gift-names">Ice Cream · Paper Crane</span><span class="gift-effect">Hostile wolf</span></span>
+        <span class="gift-state">READY</span>
+      </button>
+      <button class="gift-card" type="button" data-effect="cores" data-gift-name="Cap" aria-label="Cap gift: restore cores and send a Husky companion">
+        <span class="gift-icon" aria-hidden="true">❤️</span>
+        <span class="gift-copy"><span class="gift-names">Cap · Perfume</span><span class="gift-effect">Health &amp; Dead Eye + Husky</span></span>
+        <span class="gift-state">READY</span>
+      </button>
+      <button class="gift-card" type="button" data-effect="bear" data-gift-name="Fireworks" aria-label="Fireworks gift: spawn a grizzly bear">
+        <span class="gift-icon" aria-hidden="true">🐻</span>
+        <span class="gift-copy"><span class="gift-names">Fireworks · Drama Queen</span><span class="gift-effect">Grizzly bear</span></span>
+        <span class="gift-state">READY</span>
+      </button>
+      <button class="gift-card" type="button" data-effect="horse" data-gift-name="Money Gun" aria-label="Money Gun gift: start an animal pit fight">
+        <span class="gift-icon" aria-hidden="true">🐎</span>
+        <span class="gift-copy"><span class="gift-names">Money Gun · Corgi</span><span class="gift-effect">Animal Pit Fight</span></span>
+        <span class="gift-state">READY</span>
+      </button>
+      <button class="gift-card" type="button" data-effect="explosion" data-gift-name="Lion" aria-label="Lion gift: trigger a Chaos Surge">
+        <span class="gift-icon" aria-hidden="true">💥</span>
+        <span class="gift-copy"><span class="gift-names">Lion · Universe · Dragon</span><span class="gift-effect">Chaos Surge</span></span>
+        <span class="gift-state">READY</span>
+      </button>
+      <button class="gift-card" type="button" data-effect="other" data-gift-name="Mystery Gift" aria-label="Other gift: spawn an outlaw">
+        <span class="gift-icon" aria-hidden="true">🎁</span>
+        <span class="gift-copy"><span class="gift-names">Other gifts</span><span class="gift-effect">Outlaw challengers</span></span>
+        <span class="gift-state">READY</span>
+      </button>
+    </div>
+    <div class="chaos-meter" role="group" aria-label="500 tap stampede chaos meter">
+      <div class="chaos-meter-label">
+        <span>STAMPEDE / CHAOS METER:</span>
+        <span id="chaosMeterCount">0 / 500</span>
+      </div>
+      <div
+        id="chaosMeterTrack"
+        class="chaos-meter-track"
+        role="progressbar"
+        aria-label="Stampede meter"
+        aria-valuemin="0"
+        aria-valuemax="500"
+        aria-valuenow="0"
+      >
+        <div id="chaosMeterFill" class="chaos-meter-fill"></div>
+      </div>
+    </div>
+    <div id="simulationStatus" class="simulation-status" aria-live="polite">Bounty wire: connecting...</div>
+  </section>
+
+  <div class="bottom-bar">
+    <div id="wsStatus" class="ws-status">Connecting to TikFinity (21213)...</div>
+    <button id="resetBtn" class="reset-btn" type="button" title="Reset the tap ledger">Reset Ledger</button>
+  </div>
+
+  <script>
+    const WS_URL = "ws://localhost:21213/";
+    const SIMULATION_WS_URL = "ws://127.0.0.1:21214/simulate";
+    const MAX_VISIBLE_ALERTS = 4;
+    const ALERT_DURATION_MS = 4200;
+
+    const stackEl = document.getElementById("alertStack");
+    const statusEl = document.getElementById("wsStatus");
+    const resetBtn = document.getElementById("resetBtn");
+    const giftGuideStatusEl = document.getElementById("giftGuideStatus");
+    const simulationStatusEl = document.getElementById("simulationStatus");
+    const chaosMeterCountEl = document.getElementById("chaosMeterCount");
+    const chaosMeterTrackEl = document.getElementById("chaosMeterTrack");
+    const chaosMeterFillEl = document.getElementById("chaosMeterFill");
+    const clutchBannerEl = document.getElementById("clutchBanner");
+    const clutchTitleEl = document.getElementById("clutchTitle");
+    const clutchProgressEl = document.getElementById("clutchProgress");
+    const giftCards = [...document.querySelectorAll(".gift-card")];
+    const topTapperBadgeEl = document.getElementById("topTapperBadge");
+    const topTapperNameEl = document.getElementById("topTapperName");
+    const topTapperCountEl = document.getElementById("topTapperCount");
+
+    const tapTotals = new Map();
+    const outlawComboCounts = new Map();
+    let tapMilestoneCounter = 0;
+    let stampedeTapCount = 0;
+    let clutchTapCount = 0;
+    let latestHealthPercent = null;
+    let clutchActive = false;
+    let clutchCompleted = false;
+    let clutchHideTimer = null;
+    let currentTopUser = null;
+    let currentTopCount = 0;
+    let activeGiftTimer = null;
+    let simulationSocket = null;
+    let wsMessageCount = 0;
+    let wsLastMessage = "none";
+
+    const giftEffects = [
+      {
+        id: "outlaw",
+        matches: ["rose", "finger heart", "tiktok"],
+        mode: "chaos",
+        badge: "BOUNTY",
+        effect: "Outlaw challengers!"
+      },
+      {
+        id: "cash",
+        matches: ["mini car", "doughnut"],
+        mode: "chaos",
+        badge: "YEET",
+        effect: "Ragdoll Launch!"
+      },
+      {
+        id: "wolf",
+        matches: ["ice cream", "paper crane"],
+        mode: "chaos",
+        badge: "WOLF",
+        effect: "Wild Wolf Unleashed!"
+      },
+      {
+        id: "cores",
+        matches: ["cap", "perfume"],
+        mode: "help",
+        badge: "POSSE",
+        effect: "Cores + Husky Companion!"
+      },
+      {
+        id: "bear",
+        matches: ["fireworks", "drama queen"],
+        mode: "chaos",
+        badge: "BEAR",
+        effect: "Grizzly Bear Spawned!"
+      },
+      {
+        id: "horse",
+        matches: ["money gun", "corgi"],
+        mode: "chaos",
+        badge: "PIT",
+        effect: "Animal Pit Fight: Bear / Wolf / Ram vs Cougar / Alligator"
+      },
+      {
+        id: "explosion",
+        matches: ["lion", "universe", "dragon"],
+        mode: "chaos",
+        badge: "SURGE",
+        effect: "Chaos Surge: Explosion + Wolf Wave!"
+      },
+      {
+        id: "other",
+        matches: [],
+        mode: "chaos",
+        badge: "BOUNTY",
+        effect: "Outlaw challengers!"
+      }
+    ];
+
+    function getGiftEffect(giftName) {
+      const lower = (giftName || "Gift").toLowerCase();
+      return giftEffects.find((effect) => effect.matches.some((match) => lower.includes(match)))
+        || giftEffects[giftEffects.length - 1];
+    }
+
+    function activateGiftEffect(giftName, user = "Viewer") {
+      const effect = getGiftEffect(giftName);
+      giftCards.forEach((card) => {
+        const active = card.dataset.effect === effect.id;
+        card.classList.toggle("active", active);
+        card.querySelector(".gift-state").textContent = active ? "POSTED" : "READY";
+      });
+      giftGuideStatusEl.textContent = `${user} sent ${giftName || "Gift"} → ${effect.effect}`;
+      clearTimeout(activeGiftTimer);
+      activeGiftTimer = setTimeout(() => {
+        giftCards.forEach((card) => {
+          card.classList.remove("active");
+          card.querySelector(".gift-state").textContent = "READY";
+        });
+        giftGuideStatusEl.textContent = "Awaiting telegraph";
+      }, 3000);
+      return effect;
+    }
+
+    function resetLeaderboard() {
+      tapTotals.clear();
+      tapMilestoneCounter = 0;
+      stampedeTapCount = 0;
+      currentTopUser = null;
+      currentTopCount = 0;
+      topTapperNameEl.textContent = "Waiting...";
+      topTapperCountEl.textContent = "0♥";
+      topTapperBadgeEl.classList.remove("pulse");
+      updateChaosMeter();
+    }
+
+    resetBtn.addEventListener("click", resetLeaderboard);
+    giftCards.forEach((card) => {
+      card.addEventListener("click", () => {
+        sendTestGift(card.dataset.giftName, "Overlay");
+      });
+    });
+
+    function sendTestGift(giftName = "Rose", user = "Overlay", repeatCount = 1) {
+      if (!simulationSocket || simulationSocket.readyState !== WebSocket.OPEN) {
+        simulationStatusEl.textContent = "Bounty wire down; gift not sent";
+        return false;
+      }
+
+      const message = {
+        event: "gift",
+        data: {
+          uniqueId: user,
+          giftName,
+          repeatCount,
+          repeatEnd: true
+        }
+      };
+
+      try {
+        simulationSocket.send(JSON.stringify(message));
+      } catch (error) {
+        console.error("Could not send gift to RDR2.", error);
+        simulationStatusEl.textContent = "Gift dispatch failed; check the mod log";
+        return false;
+      }
+
+      activateGiftEffect(giftName, user);
+      pushAlert(mapGiftToAlert(user, giftName, repeatCount));
+      simulationStatusEl.textContent = `Telegraph sent: ${giftName}`;
+      return true;
+    }
+
+    function updateChaosMeter() {
+      chaosMeterCountEl.textContent = `${stampedeTapCount} / 500`;
+      chaosMeterTrackEl.setAttribute("aria-valuenow", String(stampedeTapCount));
+      chaosMeterFillEl.style.width = `${(stampedeTapCount / 500) * 100}%`;
+    }
+
+    function renderClutchBanner(title, progress, complete = false) {
+      clutchBannerEl.classList.toggle("complete", complete);
+      clutchBannerEl.classList.add("visible");
+      clutchTitleEl.textContent = title;
+      clutchProgressEl.textContent = progress;
+    }
+
+    function updatePlayerHealthPercent(healthPercent) {
+      const parsedHealth = Number(healthPercent);
+      if (!Number.isFinite(parsedHealth)) return;
+
+      latestHealthPercent = Math.min(100, Math.max(0, parsedHealth));
+      if (latestHealthPercent >= 25) {
+        clutchActive = false;
+        clutchCompleted = false;
+        clutchTapCount = 0;
+        clearTimeout(clutchHideTimer);
+        clutchBannerEl.classList.remove("visible", "complete");
+        return;
+      }
+
+      if (!clutchCompleted) {
+        if (!clutchActive) {
+          clutchActive = true;
+          clutchTapCount = 0;
+        }
+
+        renderClutchBanner(
+          `LOW HEALTH — CHAT TAPS: ${clutchTapCount} / 150`,
+          "TAP TO HEAL! Rally the posse!"
+        );
+      }
+    }
+
+    function readHealthPercent(root, payload) {
+      const directPercent =
+        payload.playerHealthPercent ??
+        payload.healthPercent ??
+        root.playerHealthPercent ??
+        root.healthPercent;
+      if (directPercent !== undefined && directPercent !== null) {
+        const parsedPercent = Number(directPercent);
+        return Number.isFinite(parsedPercent) ? parsedPercent : null;
+      }
+
+      const health =
+        payload.playerHealth ??
+        payload.currentHealth ??
+        payload.health ??
+        root.playerHealth ??
+        root.currentHealth ??
+        root.health;
+      const maxHealth =
+        payload.maxHealth ??
+        payload.playerMaxHealth ??
+        root.maxHealth ??
+        root.playerMaxHealth;
+      const current = Number(health);
+      const maximum = Number(maxHealth);
+      if (Number.isFinite(current) && Number.isFinite(maximum) && maximum > 0) {
+        return (current / maximum) * 100;
+      }
+
+      return null;
+    }
+
+    function recordTapsAndUpdateLeader(user, likes) {
+      const safeUser = user || "Viewer";
+      const safeLikes = Math.max(1, Number(likes) || 1);
+      const nextUserTotal = (tapTotals.get(safeUser) || 0) + safeLikes;
+      tapTotals.set(safeUser, nextUserTotal);
+
+      let leaderName = safeUser;
+      let leaderCount = 0;
+      for (const [u, c] of tapTotals.entries()) {
+        if (c > leaderCount) {
+          leaderCount = c;
+          leaderName = u;
+        }
+      }
+
+      const leaderChanged = leaderName !== currentTopUser;
+      currentTopUser = leaderName;
+      currentTopCount = leaderCount;
+
+      topTapperNameEl.textContent = currentTopUser;
+      topTapperCountEl.textContent = `${currentTopCount}♥`;
+
+      if (leaderChanged) {
+        topTapperBadgeEl.classList.add("pulse");
+        setTimeout(() => topTapperBadgeEl.classList.remove("pulse"), 280);
+      }
+
+      const totalStampedeTaps = stampedeTapCount + safeLikes;
+      const completedStampedes = Math.floor(totalStampedeTaps / 500);
+      stampedeTapCount = totalStampedeTaps % 500;
+      updateChaosMeter();
+      if (completedStampedes > 0) {
+        pushAlert({
+          mode: "chaos",
+          badge: "500",
+          user: safeUser,
+          giftText: "Stampede",
+          spawnText: "500-TAP STAMPEDE!"
+        });
+      }
+
+      if (clutchActive && !clutchCompleted) {
+        clutchTapCount = Math.min(150, clutchTapCount + safeLikes);
+        if (clutchTapCount >= 150) {
+          clutchActive = false;
+          clutchCompleted = true;
+          renderClutchBanner("SAVED BY THE POSSE!", "150 taps delivered — the frontier holds.", true);
+          clearTimeout(clutchHideTimer);
+          clutchHideTimer = setTimeout(() => {
+            if (clutchCompleted) clutchBannerEl.classList.remove("visible");
+          }, 6000);
+        } else {
+          renderClutchBanner(
+            `LOW HEALTH — CHAT TAPS: ${clutchTapCount} / 150`,
+            "TAP TO HEAL! Rally the posse!"
+          );
+        }
+      }
+
+      tapMilestoneCounter += safeLikes;
+      if (tapMilestoneCounter >= 100) {
+        tapMilestoneCounter = 0;
+        pushAlert({
+          mode: "tap",
+          badge: "100♥",
+          user: safeUser,
+          giftText: "Frontier Surge",
+          spawnText: `100 TAPS — ${safeUser} raised dust! Top Tapper: ${currentTopUser} (${currentTopCount}♥)`
+        });
+      } else if (tapMilestoneCounter >= 25 && (tapMilestoneCounter - safeLikes) < 25) {
+        pushAlert({
+          mode: "tap",
+          badge: "25♥",
+          user: safeUser,
+          giftText: "Posse Duck",
+          spawnText: `25 TAPS — A DUCK JOINS THE POSSE! Top Tapper: ${currentTopUser} (${currentTopCount}♥)`
+        });
+      }
+    }
+
+    function mapGiftToAlert(user, giftName, repeatCount) {
+      const qtyText = repeatCount > 1 ? ` x${repeatCount}` : "";
+      const effect = getGiftEffect(giftName);
+      let spawnText = effect.effect;
+      if (effect.id === "outlaw" || effect.id === "other") {
+        const viewer = user || "Viewer";
+        const comboCount = Math.min(50, (outlawComboCounts.get(viewer) || 0) + Math.max(1, repeatCount));
+        outlawComboCounts.set(viewer, comboCount);
+        const challengers = Math.min(4, 1 + Math.floor((comboCount - 1) / 3));
+        spawnText = `${challengers} Outlaw Challenger${challengers === 1 ? "" : "s"} · Combo ${comboCount}`;
+      }
+
+      return {
+        mode: effect.mode,
+        badge: effect.badge,
+        user,
+        giftText: `${giftName}${qtyText}`,
+        spawnText
+      };
+    }
+
+    function pushAlert(info) {
+      while (stackEl.children.length >= MAX_VISIBLE_ALERTS) {
+        stackEl.removeChild(stackEl.firstElementChild);
+      }
+
+      const card = document.createElement("div");
+      card.className = `alert-card ${info.mode}`;
+
+      const badge = document.createElement("div");
+      badge.className = "badge";
+      badge.textContent = info.badge;
+
+      const content = document.createElement("div");
+      content.className = "content";
+
+      const topLine = document.createElement("div");
+      topLine.className = "top-line";
+
+      const sender = document.createElement("span");
+      sender.className = "sender";
+      sender.textContent = info.user || "Viewer";
+
+      const giftPill = document.createElement("span");
+      giftPill.className = "gift-pill";
+      giftPill.textContent = info.giftText || "";
+
+      const spawnTitle = document.createElement("div");
+      spawnTitle.className = "spawn-title";
+      spawnTitle.textContent = info.spawnText || "";
+
+      topLine.appendChild(sender);
+      topLine.appendChild(giftPill);
+      content.appendChild(topLine);
+      content.appendChild(spawnTitle);
+
+      card.appendChild(badge);
+      card.appendChild(content);
+      stackEl.appendChild(card);
+
+      setTimeout(() => {
+        card.classList.add("leaving");
+        setTimeout(() => {
+          if (card.parentElement === stackEl) {
+            stackEl.removeChild(card);
+          }
+        }, 360);
+      }, ALERT_DURATION_MS);
+    }
+
+    function handleTikFinityMessage(rawText) {
+      let root;
+      try {
+        root = JSON.parse(rawText);
+      } catch {
+        return;
+      }
+
+      const payload = root && typeof root.data === "object" && root.data !== null ? root.data : root;
+      if (!payload) return;
+
+      const rawEvent = String(
+        root.event || root.type || payload.event || payload.type || ""
+      ).toLowerCase();
+
+      const user =
+        payload.uniqueId ||
+        payload.username ||
+        payload.nickname ||
+        root.uniqueId ||
+        root.username ||
+        "Viewer";
+
+      const healthPercent = readHealthPercent(root, payload);
+      if (healthPercent !== null) {
+        updatePlayerHealthPercent(healthPercent);
+      }
+
+      if (rawEvent.includes("gift") || payload.giftName !== undefined) {
+        if (payload.repeatEnd !== undefined && payload.repeatEnd === false) return;
+        const giftName = payload.giftName || payload.gift || "Gift";
+        const repeatCount = Number(payload.repeatCount) || 1;
+        activateGiftEffect(giftName, user);
+        pushAlert(mapGiftToAlert(user, giftName, repeatCount));
+        return;
+      }
+
+      if (rawEvent.includes("like") || payload.likeCount !== undefined) {
+        const likes = Number(payload.likeCount) || 1;
+        recordTapsAndUpdateLeader(user, likes);
+      }
+    }
+
+    function describeMessage(rawText) {
+      try {
+        const root = JSON.parse(rawText);
+        if (!root || typeof root !== "object") return "message";
+        const payload = root.data && typeof root.data === "object" ? root.data : root;
+        return String(
+          payload.giftName ||
+          payload.gift ||
+          payload.event ||
+          payload.type ||
+          root.event ||
+          root.type ||
+          "message"
+        ).slice(0, 40);
+      } catch {
+        return "unparsed message";
+      }
+    }
+
+    function updateSocketStatus(connected) {
+      const state = connected
+        ? "Frontier telegraph connected (21213)"
+        : "Frontier telegraph down — retrying...";
+      statusEl.textContent = `${state} | Messages: ${wsMessageCount} | Last: ${wsLastMessage}`;
+      statusEl.classList.toggle("connected", connected);
+    }
+
+    function connectWebSocket() {
+      const socket = new WebSocket(WS_URL);
+
+      socket.addEventListener("open", () => {
+        updateSocketStatus(true);
+      });
+
+      socket.addEventListener("message", (event) => {
+        wsMessageCount += 1;
+        wsLastMessage = describeMessage(event.data);
+        updateSocketStatus(true);
+        handleTikFinityMessage(event.data);
+      });
+
+      socket.addEventListener("close", () => {
+        updateSocketStatus(false);
+        setTimeout(connectWebSocket, 2500);
+      });
+
+      socket.addEventListener("error", () => {
+        socket.close();
+      });
+    }
+
+    function connectSimulationBridge() {
+      const socket = new WebSocket(SIMULATION_WS_URL);
+      simulationSocket = socket;
+
+      socket.addEventListener("open", () => {
+        simulationStatusEl.textContent = "Bounty wire connected";
+      });
+
+      socket.addEventListener("close", () => {
+        if (simulationSocket === socket) simulationSocket = null;
+        simulationStatusEl.textContent = "Bounty wire disconnected; retrying...";
+        setTimeout(connectSimulationBridge, 2500);
+      });
+
+      socket.addEventListener("error", () => {
+        socket.close();
+      });
+    }
+
+    connectWebSocket();
+    connectSimulationBridge();
+    window.testGift = sendTestGift;
+
+    window.testTaps = function (user = "RiderOne", likes = 25) {
+      recordTapsAndUpdateLeader(user, likes);
+    };
+
+    window.updatePlayerHealthPercent = updatePlayerHealthPercent;
+    window.resetTopTapper = resetLeaderboard;
+  </script>
+</body>
+</html>
